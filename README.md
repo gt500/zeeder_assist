@@ -5,7 +5,7 @@ Manual lead capture for sales agents: walk-ins, events, inbound calls and other 
 Standalone by design: it does not change Hailey, the QR flow or live lead handling. Saved leads can optionally be pushed to Zeeder Leads (OVG Web) and on to Zeeder Engage, per tenant.
 
 ## Status
-- [x] Core schema and access rules (`supabase/migrations`)
+- [x] Core schema and access rules (`supabase/migrations`); applied to Supabase project `zeeder-assist` (gt500, eu-west-1)
 - [ ] Capture form (mobile), duplicate warning, consent ticks
 - [ ] Manager lead list, filters, CSV export, dashboard counts
 - [ ] Admin: users, branches, dropdown lists
