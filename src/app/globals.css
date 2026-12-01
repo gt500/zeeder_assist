@@ -91,3 +91,8 @@ option { background: #0b1222; }
   .grid2 > .full { grid-column: 1 / -1; }
   .choices { grid-template-columns: repeat(4, 1fr); }
 }
+
+.userrow { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid rgba(193,176,129,.18); }
+.linkbtn { background: none; border: 0; color: var(--cyan, #20e5f6); font: inherit; cursor: pointer; padding: 8px; min-height: 44px; }
+code { color: var(--gold, #c1b081); word-break: break-all; }
+.authlink { display: block; text-align: center; margin-top: 14px; color: var(--cyan, #20e5f6); }

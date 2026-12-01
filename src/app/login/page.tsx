@@ -17,6 +17,7 @@ export default function LoginPage() {
         <input id="password" name="password" type="password" autoComplete="current-password" required />
         {state?.error && <div className="notice err" role="alert">{state.error}</div>}
         <button className="btn" disabled={pending}>{pending ? "Signing in" : "Sign in"}</button>
+        <a className="authlink" href="/login/forgot">Forgot password?</a>
       </form>
     </main>
   );
