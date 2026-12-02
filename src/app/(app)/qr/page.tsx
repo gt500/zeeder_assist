@@ -1,14 +1,14 @@
 import QRCode from "qrcode";
 import { headers } from "next/headers";
 import { supabaseServer } from "@/lib/supabase/server";
+import { currentMembership } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 // Managers print or display this at the showroom. The token in the link is the tenant's secret; rotating it breaks old posters.
 export default async function QrPage() {
   const supabase = await supabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  const { data: m } = await supabase.from("tenant_users").select("tenant_id, role").eq("user_id", user!.id).eq("active", true).limit(1).maybeSingle();
+  const m = await currentMembership();
   if (!m || m.role === "agent") return <main className="wrap"><div className="card"><h1>Managers only</h1><p className="muted">Ask your manager for the showroom QR code.</p></div></main>;
   const { data: t } = await supabase.from("tenants").select("name, qr_token, qr_enabled").eq("id", m.tenant_id).single();
   const h = await headers();

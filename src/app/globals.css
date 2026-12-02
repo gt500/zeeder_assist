@@ -96,3 +96,8 @@ option { background: #0b1222; }
 .linkbtn { background: none; border: 0; color: var(--cyan, #20e5f6); font: inherit; cursor: pointer; padding: 8px; min-height: 44px; }
 code { color: var(--gold, #c1b081); word-break: break-all; }
 .authlink { display: block; text-align: center; margin-top: 14px; color: var(--cyan, #20e5f6); }
+
+.switcher select { min-height: 44px; max-width: 200px; }
+.sr { position: absolute; left: -9999px; }
+.optrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid rgba(193,176,129,.18); }
+.optrow.off { opacity: .5; }
