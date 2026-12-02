@@ -8,6 +8,8 @@ export type QrCfg = { name: string; interest_label: string; privacy_policy_url: 
 export default function QrForm({ token, cfg }: { token: string; cfg: QrCfg }) {
   const [state, action, pending] = useActionState(register, null);
   const [interest, setInterest] = useState("");
+  const freeText = !cfg.interests.some((o) => o.label !== "Unknown" && o.label !== "Other");
+  const otherId = cfg.interests.find((o) => o.label === "Other")?.id ?? "";
   const needsOther = cfg.interests.find((o) => o.id === interest)?.requires_specify ?? false;
 
   if (state?.ok) {
@@ -31,14 +33,24 @@ export default function QrForm({ token, cfg }: { token: string; cfg: QrCfg }) {
         <div><label htmlFor="surname">Surname</label><input id="surname" name="surname" type="text" required autoComplete="family-name" /></div>
         <div><label htmlFor="phone">Cell number</label><input id="phone" name="phone" type="tel" inputMode="tel" placeholder="082 123 4567" required autoComplete="tel" /></div>
         <div><label htmlFor="email">Email (optional)</label><input id="email" name="email" type="email" inputMode="email" autoComplete="email" /></div>
-        <div className="full">
-          <label htmlFor="interest_option_id">{cfg.interest_label}</label>
-          <select id="interest_option_id" name="interest_option_id" value={interest} onChange={(e) => setInterest(e.target.value)}>
-            <option value="">Not sure yet</option>
-            {cfg.interests.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-          </select>
-        </div>
-        {needsOther && <div className="full"><label htmlFor="interest_other">Please specify</label><input id="interest_other" name="interest_other" type="text" /></div>}
+        {freeText ? (
+          <div className="full">
+            <input type="hidden" name="interest_option_id" value={otherId} />
+            <label htmlFor="interest_other">{cfg.interest_label}</label>
+            <input id="interest_other" name="interest_other" type="text" placeholder="Type the model or product" />
+          </div>
+        ) : (
+          <>
+            <div className="full">
+              <label htmlFor="interest_option_id">{cfg.interest_label}</label>
+              <select id="interest_option_id" name="interest_option_id" value={interest} onChange={(e) => setInterest(e.target.value)}>
+                <option value="">Not sure yet</option>
+                {cfg.interests.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+              </select>
+            </div>
+            {needsOther && <div className="full"><label htmlFor="interest_other">Please specify</label><input id="interest_other" name="interest_other" type="text" /></div>}
+          </>
+        )}
       </div>
       <label className="tick">
         <input type="checkbox" name="popia_consent" required />

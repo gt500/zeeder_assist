@@ -14,6 +14,9 @@ export default function CaptureForm({ tenant, sources, outcomes, interests }: { 
   const [outcome, setOutcome] = useState("");
   const [interest, setInterest] = useState("");
   const [known, setKnown] = useState<Known>(null);
+  // No real choices configured (only Unknown/Other): the rep types what the client wants instead.
+  const freeText = !interests.some((o) => o.label !== "Unknown" && o.label !== "Other");
+  const otherId = interests.find((o) => o.label === "Other")?.id ?? "";
   const needs = (list: Option[], id: string) => list.find((o) => o.id === id)?.requires_specify ?? false;
 
   if (state?.ok) {
@@ -52,12 +55,22 @@ export default function CaptureForm({ tenant, sources, outcomes, interests }: { 
         )}
       </div>
 
-      <label htmlFor="interest_option_id">{tenant.interest_label} <span className="req">*</span></label>
-      <select id="interest_option_id" name="interest_option_id" required value={interest} onChange={(e) => setInterest(e.target.value)}>
-        <option value="" disabled>Select</option>
-        {interests.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-      </select>
-      {needs(interests, interest) && (<><label htmlFor="interest_other">Please specify <span className="req">*</span></label><input id="interest_other" name="interest_other" type="text" required /></>)}
+      {freeText ? (
+        <>
+          <input type="hidden" name="interest_option_id" value={otherId} />
+          <label htmlFor="interest_other">{tenant.interest_label} <span className="req">*</span></label>
+          <input id="interest_other" name="interest_other" type="text" required placeholder="Type the model or product" />
+        </>
+      ) : (
+        <>
+          <label htmlFor="interest_option_id">{tenant.interest_label} <span className="req">*</span></label>
+          <select id="interest_option_id" name="interest_option_id" required value={interest} onChange={(e) => setInterest(e.target.value)}>
+            <option value="" disabled>Select</option>
+            {interests.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </select>
+          {needs(interests, interest) && (<><label htmlFor="interest_other">Please specify <span className="req">*</span></label><input id="interest_other" name="interest_other" type="text" required /></>)}
+        </>
+      )}
 
       {tenant.show_trade_in && (<><label htmlFor="trade_in_details">Trade-in details</label>
         <textarea id="trade_in_details" name="trade_in_details" placeholder="Year, make, model, mileage, condition" /></>)}
