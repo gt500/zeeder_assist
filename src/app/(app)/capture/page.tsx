@@ -1,12 +1,12 @@
 import { supabaseServer } from "@/lib/supabase/server";
+import { currentMembership } from "@/lib/session";
 import CaptureForm, { type Option } from "@/components/CaptureForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function CapturePage() {
   const supabase = await supabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  const { data: membership } = await supabase.from("tenant_users").select("tenant_id, branch_id, display_name").eq("user_id", user!.id).eq("active", true).limit(1).maybeSingle();
+  const membership = await currentMembership();
   if (!membership) return <main className="wrap"><div className="card"><h1>No access yet</h1><p className="muted">Ask your manager to add you to a dealership.</p></div></main>;
 
   const [{ data: tenant }, { data: options }] = await Promise.all([
