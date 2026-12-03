@@ -19,7 +19,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <nav>
           {me && tenants.length > 1 && <TenantSwitcher tenants={tenants} current={me.tenant_id} />}
           <a href="/capture">Capture</a>
-          {me && me.role !== "agent" && <a href="/qr">QR</a>}
+          <a href="/leads">Leads</a>
+          {me && me.role !== "agent" && <a href="/reports">Reports</a>}
+          <a href="/qr">QR</a>
           {me?.role === "admin" && <a href="/users">Users</a>}
           {me?.role === "admin" && <a href="/options">Lists</a>}
           <form action={signOut}><button type="submit">Sign out</button></form>

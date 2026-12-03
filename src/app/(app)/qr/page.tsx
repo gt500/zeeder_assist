@@ -5,11 +5,11 @@ import { currentMembership } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-// Managers print or display this at the showroom. The token in the link is the tenant's secret; rotating it breaks old posters.
+// Any rep can show this on their screen at an event or the showroom; managers can also print it. The token in the link is the tenant's secret; rotating it breaks old posters.
 export default async function QrPage() {
   const supabase = await supabaseServer();
   const m = await currentMembership();
-  if (!m || m.role === "agent") return <main className="wrap"><div className="card"><h1>Managers only</h1><p className="muted">Ask your manager for the showroom QR code.</p></div></main>;
+  if (!m) return <main className="wrap"><div className="card"><h1>No access</h1></div></main>;
   const { data: t } = await supabase.from("tenants").select("name, qr_token, qr_enabled").eq("id", m.tenant_id).single();
   const h = await headers();
   const base = process.env.NEXT_PUBLIC_SITE_URL || `https://${h.get("host")}`;
