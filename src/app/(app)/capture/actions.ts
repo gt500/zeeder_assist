@@ -1,5 +1,7 @@
 "use server";
+import { after } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
+import { pushVisit } from "@/lib/push";
 import { isValidSaCell, normalisePhone } from "@/lib/phone";
 
 export type Known = { name: string; surname: string; visits: number; first_seen: string; agent: string | null; own: boolean } | null;
@@ -34,5 +36,7 @@ export async function capture(_prev: CaptureState, form: FormData): Promise<Capt
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc("capture_lead", { p_tenant: tenantId, p_payload: payload });
   if (error) return { error: error.message.replace(/^.*?: /, "") };
+  // Hand the visit on to Zeeder Leads in the background; a failure is retried by the sweep, never shown to the rep.
+  if (data?.push && data?.visit_id) after(() => pushVisit(data.visit_id).catch(() => undefined));
   return { ok: true, repeat: !!data?.is_repeat, name: payload.name };
 }
