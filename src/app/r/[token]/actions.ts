@@ -1,4 +1,6 @@
 "use server";
+import { after } from "next/server";
+import { pushVisit } from "@/lib/push";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isValidSaCell, normalisePhone } from "@/lib/phone";
 
@@ -19,7 +21,7 @@ export async function register(_prev: QrState, form: FormData): Promise<QrState>
   const { data: cfg } = await admin.rpc("qr_form_config", { p_token: token });
   if (!cfg || !cfg.qr_source_id) return { error: "This registration link is not active." };
 
-  const { error } = await admin.rpc("capture_lead_internal", {
+  const { data: saved, error } = await admin.rpc("capture_lead_internal", {
     p_tenant: cfg.tenant_id, p_agent: null, p_method: "qr",
     p_payload: {
       name: text("name"), surname: text("surname"), phone: normalisePhone(phone), email: text("email"),
@@ -28,5 +30,6 @@ export async function register(_prev: QrState, form: FormData): Promise<QrState>
     },
   });
   if (error) return { error: "Sorry, we could not save that. Please try again or ask a sales executive." };
+  if (saved?.push && saved?.visit_id) after(() => pushVisit(saved.visit_id).catch(() => undefined));
   return { ok: true, name: text("name") };
 }

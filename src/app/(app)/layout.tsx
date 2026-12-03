@@ -1,5 +1,6 @@
 import Logo from "@/components/Logo";
 import TenantSwitcher from "@/components/TenantSwitcher";
+import NotLinkedNotice from "@/components/NotLinkedNotice";
 import { signOut } from "../login/actions";
 import { currentMembership, myMemberships } from "@/lib/session";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -12,8 +13,22 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     const { data } = await supabase.from("tenants").select("id, name").in("id", all.map((m) => m.tenant_id)).order("name");
     tenants = data ?? [];
   }
+  // Admins and managers are told when their dealership is not yet a client in Zeeder Leads and leads are waiting.
+  let waiting = 0;
+  let tenantName = "";
+  if (me && me.role !== "agent") {
+    const supabase = await supabaseServer();
+    const { data: t } = await supabase.from("tenants").select("name, ovg_tenant_id").eq("id", me.tenant_id).maybeSingle();
+    if (t && !t.ovg_tenant_id) {
+      const { count } = await supabase.from("lead_visits").select("id", { count: "exact", head: true })
+        .eq("tenant_id", me.tenant_id).eq("push_status", "unlinked");
+      waiting = count ?? 0;
+      if (waiting > 0) tenantName = t.name;
+    }
+  }
   return (
     <>
+      {waiting > 0 && me && <NotLinkedNotice tenantId={me.tenant_id} tenantName={tenantName} waiting={waiting} />}
       <header className="topbar">
         <Logo />
         <nav>
