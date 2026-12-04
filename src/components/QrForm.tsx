@@ -31,7 +31,7 @@ export default function QrForm({ token, cfg }: { token: string; cfg: QrCfg }) {
       <div className="grid2">
         <div><label htmlFor="name">First name</label><input id="name" name="name" type="text" required autoComplete="given-name" /></div>
         <div><label htmlFor="surname">Surname</label><input id="surname" name="surname" type="text" required autoComplete="family-name" /></div>
-        <div><label htmlFor="phone">Cell number</label><input id="phone" name="phone" type="tel" inputMode="tel" placeholder="082 123 4567" required autoComplete="tel" /></div>
+        <div><label htmlFor="phone">Cell number</label><input id="phone" name="phone" type="tel" inputMode="tel" placeholder="082 123 4567 or +1 555 123 4567" required autoComplete="tel" /></div>
         <div><label htmlFor="email">Email (optional)</label><input id="email" name="email" type="email" inputMode="email" autoComplete="email" /></div>
         {freeText ? (
           <div className="full">

@@ -43,7 +43,7 @@ export default function CaptureForm({ tenant, sources, outcomes, interests }: { 
         <div><label htmlFor="surname">Surname <span className="req">*</span></label>
           <input id="surname" name="surname" type="text" required autoComplete="off" /></div>
         <div><label htmlFor="phone">Cell number <span className="req">*</span></label>
-          <input id="phone" name="phone" type="tel" inputMode="tel" placeholder="082 123 4567" required
+          <input id="phone" name="phone" type="tel" inputMode="tel" placeholder="082 123 4567 or +1 555 123 4567" required
             onBlur={async (e) => setKnown(await checkKnown(tenant.id, e.target.value))} /></div>
         <div><label htmlFor="email">Email</label>
           <input id="email" name="email" type="email" inputMode="email" autoComplete="off" /></div>

@@ -68,7 +68,15 @@ export async function pushVisit(visitId: string): Promise<"sent" | "failed" | "p
     const text = await res.text();
     if (res.ok) {
       status = "sent";
-      try { linkedId = (JSON.parse(text) as { tenant?: string }).tenant ?? null; } catch { /* body is informational */ }
+      let engage: string | null = null;
+      try {
+        const j = JSON.parse(text) as { tenant?: string; engage?: string };
+        linkedId = j.tenant ?? null;
+        engage = j.engage ?? null;
+      } catch { /* body is informational */ }
+      // OVG Web saved the lead but could not hand it to Engage. OVG does not cache that outcome, so sending the same
+      // visit again retries the Engage hand-off (it never creates a second lead). Keep it in the retry sweep.
+      if (engage === "failed") { status = "failed"; error = "Saved in OVG Web, but the hand-off to Engage failed; will retry"; }
     } else if (res.status === 404 && text.includes("tenant_not_linked")) {
       status = "unlinked";   // no OVG Web tenant for this dealership (yet): not a failure
       error = "No OVG Web tenant matches this dealership's name";

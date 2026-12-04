@@ -2,7 +2,7 @@
 import { after } from "next/server";
 import { pushVisit } from "@/lib/push";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { isValidSaCell, normalisePhone } from "@/lib/phone";
+import { isValidPhone, normalisePhone, PHONE_HELP } from "@/lib/phone";
 
 export type QrState = { ok?: boolean; name?: string; error?: string } | null;
 
@@ -13,7 +13,7 @@ export async function register(_prev: QrState, form: FormData): Promise<QrState>
   const text = (k: string) => String(form.get(k) ?? "").trim().slice(0, 300);
   const token = text("token");
   const phone = text("phone");
-  if (!isValidSaCell(phone)) return { error: "Please enter a South African cell number, like 082 123 4567." };
+  if (!isValidPhone(phone)) return { error: PHONE_HELP };
   if (form.get("popia_consent") !== "on") return { error: "Please tick the consent box so we can save your details." };
   if (!text("name") || !text("surname")) return { error: "Please enter your name and surname." };
 

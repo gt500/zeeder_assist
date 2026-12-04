@@ -2,13 +2,13 @@
 import { after } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { pushVisit } from "@/lib/push";
-import { isValidSaCell, normalisePhone } from "@/lib/phone";
+import { isValidPhone, normalisePhone, PHONE_HELP } from "@/lib/phone";
 
 export type Known = { name: string; surname: string; visits: number; first_seen: string; agent: string | null; own: boolean } | null;
 
 // Is this cell number already a lead in the tenant? The identifier is (tenant, cell number): one person, one lead.
 export async function checkKnown(tenantId: string, phone: string): Promise<Known> {
-  if (!isValidSaCell(phone)) return null;
+  if (!isValidPhone(phone)) return null;
   const supabase = await supabaseServer();
   const { data } = await supabase.rpc("find_duplicates", { p_tenant: tenantId, p_phone: normalisePhone(phone) });
   const row = Array.isArray(data) ? data[0] : null;
@@ -21,7 +21,7 @@ export async function capture(_prev: CaptureState, form: FormData): Promise<Capt
   const tenantId = String(form.get("tenant_id") ?? "");
   const text = (k: string) => String(form.get(k) ?? "").trim();
   const phone = text("phone");
-  if (!isValidSaCell(phone)) return { error: "Enter a South African cell number, like 082 123 4567." };
+  if (!isValidPhone(phone)) return { error: PHONE_HELP };
   if (form.get("popia_consent") !== "on") return { error: "The client must agree to the POPIA consent." };
 
   const payload = {
